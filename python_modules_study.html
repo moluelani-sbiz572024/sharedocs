@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python3 モジュール・パッケージ 学習資料</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; background: #f0f4f8; color: #2d3748; line-height: 1.8; }
+
+  /* HEADER */
+  .hero { background: linear-gradient(135deg, #3b82f6, #6366f1); color: white; padding: 40px 24px; text-align: center; }
+  .hero h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+  .hero p { opacity: .85; font-size: 1rem; }
+  .badges { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .badge { background: rgba(255,255,255,.2); border-radius: 20px; padding: 4px 14px; font-size: .8rem; }
+
+  /* NAV */
+  .toc { background: white; margin: 20px auto; max-width: 860px; border-radius: 12px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .toc h2 { font-size: 1rem; color: #6366f1; margin-bottom: 12px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: #3b82f6; text-decoration: none; font-size: .95rem; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* SECTIONS */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 16px 60px; }
+  .section { background: white; border-radius: 12px; padding: 28px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .section-num { background: #6366f1; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; flex-shrink: 0; }
+  .section h2 { font-size: 1.25rem; color: #1e293b; }
+  .section h3 { font-size: 1rem; color: #374151; margin: 20px 0 8px; font-weight: 600; }
+  p { margin-bottom: 12px; font-size: .95rem; }
+
+  /* CODE BLOCKS */
+  .code-block { position: relative; background: #1e293b; border-radius: 8px; padding: 18px 18px 14px; margin: 14px 0; overflow-x: auto; }
+  .code-label { position: absolute; top: 8px; right: 12px; font-size: .7rem; color: #94a3b8; font-family: monospace; }
+  pre { color: #e2e8f0; font-family: 'Courier New', monospace; font-size: .88rem; line-height: 1.7; white-space: pre; }
+  .kw { color: #93c5fd; } /* keyword */
+  .fn { color: #86efac; } /* function */
+  .st { color: #fca5a5; } /* string */
+  .cm { color: #6b7280; font-style: italic; } /* comment */
+  .nm { color: #fde68a; } /* number/module */
+  .op { color: #c4b5fd; } /* operator */
+
+  /* CALLOUTS */
+  .tip { background: #eff6ff; border-left: 4px solid #3b82f6; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; font-size: .9rem; }
+  .tip strong { color: #1d4ed8; }
+  .warn { background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; font-size: .9rem; }
+  .warn strong { color: #92400e; }
+  .success { background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; font-size: .9rem; }
+
+  /* HANDS-ON */
+  .handson { background: #faf5ff; border: 2px dashed #a78bfa; border-radius: 10px; padding: 18px; margin: 18px 0; }
+  .handson-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #7c3aed; margin-bottom: 12px; font-size: 1rem; }
+  .step { display: flex; gap: 12px; margin: 10px 0; }
+  .step-num { background: #7c3aed; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .step-body { font-size: .9rem; }
+
+  /* QUIZ */
+  .quiz-section { background: linear-gradient(135deg, #fdf4ff, #eff6ff); border: 2px solid #c4b5fd; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+  .quiz-section h2 { color: #7c3aed; font-size: 1.2rem; margin-bottom: 20px; text-align: center; }
+  .quiz-item { background: white; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .quiz-q { font-weight: 600; color: #1e293b; margin-bottom: 12px; font-size: .95rem; }
+  .quiz-q span { color: #7c3aed; font-size: .85rem; font-weight: 400; margin-left: 6px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all .2s; font-size: .9rem; }
+  .opt:hover { border-color: #a78bfa; background: #faf5ff; }
+  .opt.correct { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+  .opt.wrong { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+  .opt.disabled { cursor: default; }
+  .opt-label { font-weight: 700; color: #6366f1; min-width: 20px; }
+  .feedback { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: .88rem; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #f0fdf4; color: #15803d; }
+  .feedback.ng { background: #fef2f2; color: #b91c1c; }
+
+  /* FILL BLANK */
+  .fill-blank { display: flex; flex-direction: column; gap: 10px; }
+  .fill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .9rem; }
+  .blank-input { border: 2px solid #c4b5fd; border-radius: 6px; padding: 4px 10px; font-family: 'Courier New', monospace; font-size: .9rem; width: 140px; outline: none; transition: border .2s; }
+  .blank-input:focus { border-color: #7c3aed; }
+  .blank-input.ok { border-color: #22c55e; background: #f0fdf4; }
+  .blank-input.ng { border-color: #ef4444; background: #fef2f2; }
+  .check-btn { background: #6366f1; color: white; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-size: .85rem; transition: background .2s; }
+  .check-btn:hover { background: #4f46e5; }
+
+  /* SCORE */
+  .score-board { background: white; border-radius: 12px; padding: 24px; text-align: center; margin-top: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .score-num { font-size: 3rem; font-weight: 800; color: #6366f1; }
+  .score-label { color: #64748b; font-size: .9rem; margin-top: 4px; }
+  .result-btn { background: #6366f1; color: white; border: none; border-radius: 8px; padding: 10px 24px; cursor: pointer; font-size: .95rem; margin-top: 14px; }
+
+  /* PROGRESS */
+  .progress-bar-wrap { background: #e2e8f0; border-radius: 99px; height: 8px; margin: 8px 0 16px; }
+  .progress-bar { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #6366f1, #3b82f6); transition: width .4s; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 14px 0; }
+  th { background: #6366f1; color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr:hover td { background: #eff6ff; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.4rem; }
+    .section { padding: 18px; }
+    .fill-row { font-size: .85rem; }
+    .blank-input { width: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🐍 Python3 モジュール・パッケージ</h1>
+  <p>初学者向け学習資料＋小テスト</p>
+  <div class="badges">
+    <span class="badge">⏱ 30〜60分</span>
+    <span class="badge">💻 ハンズオン多め</span>
+    <span class="badge">🎯 初学者向け</span>
+  </div>
+</div>
+
+<!-- 目次 -->
+<div class="toc">
+  <h2>📚 目次</h2>
+  <ol>
+    <li><a href="#s1">モジュールとは何か？</a></li>
+    <li><a href="#s2">import の基本</a></li>
+    <li><a href="#s3">よく使う標準ライブラリ</a></li>
+    <li><a href="#s4">自作モジュールを作ろう</a></li>
+    <li><a href="#s5">パッケージとは？</a></li>
+    <li><a href="#s6">pip でサードパーティを使う</a></li>
+    <li><a href="#quiz">🎯 小テスト</a></li>
+  </ol>
+</div>
+
+<div class="container">
+
+<!-- S1 -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>モジュールとは何か？</h2>
+  </div>
+
+  <p>Pythonの <strong>モジュール（module）</strong> とは、<strong>関数・クラス・変数などをまとめた .py ファイル</strong> のことです。大きなプログラムを小さな部品に分けて整理するために使います。</p>
+
+  <div class="tip"><strong>💡 たとえると…</strong><br>料理道具箱のようなもの。「math」という箱を開けると数学の道具が入っていて、「random」という箱を開けるとランダム系の道具が入っています。</div>
+
+  <h3>モジュールの種類</h3>
+  <table>
+    <tr><th>種類</th><th>説明</th><th>例</th></tr>
+    <tr><td>標準ライブラリ</td><td>Pythonに最初から付属</td><td>math, os, random</td></tr>
+    <tr><td>サードパーティ</td><td>pip でインストール</td><td>requests, numpy</td></tr>
+    <tr><td>自作モジュール</td><td>自分で作った .py ファイル</td><td>myutils.py</td></tr>
+  </table>
+</div>
+
+<!-- S2 -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <h2>import の基本</h2>
+  </div>
+
+  <h3>① モジュールをまるごと読み込む</h3>
+  <div class="code-block">
+    <span class="code-label">Python</span>
+    <pre><span class="kw">import</span> <span class="nm">math</span>
+
+<span class="fn">print</span>(<span class="nm">math</span>.pi)         <span class="cm"># 3.141592653589793</span>
+<span class="fn">print</span>(<span class="nm">math</span>.<span class="fn">sqrt</span>(<span class="nm">16</span>))   <span class="cm"># 4.0</span>
+<span class="fn">print</span>(<span class="nm">math</span>.<span class="fn">floor</span>(<span class="nm">3.7</span>))  <span class="cm"># 3</span></pre>
+  </div>
+
+  <h3>② 一部だけ読み込む（from … import）</h3>
+  <div class="code-block">
+    <span class="code-label">Python</span>
+    <pre><span class="kw">from</span> <span class="nm">math</span> <span class="kw">import</span> sqrt, pi
+
+<span class="fn">print</span>(<span class="fn">sqrt</span>(<span class="nm">25</span>))  <span class="cm"># 5.0  ← math. が不要になる</span>
+<span class="fn">print</span>(pi)        <span class="cm"># 3.141592653589793</span></pre>
+  </div>
+
+  <h3>③ 別名をつける（as）</h3>
+  <div class="code-block">
+    <span class="code-label">Python</span>
+    <pre><span class="kw">import</span> <span class="nm">math</span> <span class="kw">as</span> m
+
+<span class="fn">print</span>(m.<span class="fn">ceil</span>(<span class="nm">2.3</span>))   <span class="cm"># 3  ← math の代わりに m</span></pre>
+  </div>
+
+  <div class="warn"><strong>⚠️ import * は注意！</strong><br><code>from math import *</code> は全部読み込めて便利ですが、名前の衝突や可読性の低下が起こりやすいため、実務ではあまり使いません。</div>
+
+  <div class="handson">
+    <div class="handson-title">🖥️ ハンズオン①：import を使ってみよう</div>
+    <p style="font-size:.88rem;margin-bottom:12px;">以下のコードを Python インタープリタや .py ファイルで実際に動かしてみましょう。</p>
+    <div class="code-block">
+      <span class="code-label">実行してみよう</span>
+      <pre><span class="kw">import</span> <span class="nm">math</span>
+<span class="kw">import</span> <span class="nm">random</span>
+
+<span class="cm"># 1. 円の面積を計算する</span>
+r = <span class="nm">5</span>
+area = <span class="nm">math</span>.pi * r ** <span class="nm">2</span>
+<span class="fn">print</span>(<span class="st">f"半径{r}の円の面積: {area:.2f}"</span>)
+
+<span class="cm"># 2. 1〜10のランダムな整数を表示する</span>
+n = <span class="nm">random</span>.<span class="fn">randint</span>(<span class="nm">1</span>, <span class="nm">10</span>)
+<span class="fn">print</span>(<span class="st">f"ランダムな数: {n}"</span>)
+
+<span class="cm"># 3. リストをシャッフルする</span>
+cards = [<span class="st">"♠A"</span>, <span class="st">"♥K"</span>, <span class="st">"♦Q"</span>, <span class="st">"♣J"</span>]
+<span class="nm">random</span>.<span class="fn">shuffle</span>(cards)
+<span class="fn">print</span>(<span class="st">f"シャッフル後: {cards}"</span>)</pre>
+    </div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body">コードをコピーして実行してみましょう。random.shuffle の結果は毎回変わります！</div></div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body">r の値を変えて、異なる半径で試してみてください。</div></div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body"><code>from math import pi, sqrt</code> に書き換えてみましょう。</div></div>
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <h2>よく使う標準ライブラリ</h2>
+  </div>
+
+  <h3>① os — ファイル・ディレクトリ操作</h3>
+  <div class="code-block">
+    <span class="code-label">Python</span>
+    <pre><span class="kw">import</span> <span class="nm">os</span>
+
+<span class="fn">print</span>(<span class="nm">os</span>.<span class="fn">getcwd</span>())            <span class="cm"># 現在の作業ディレクトリ</span>
+<span class="fn">print</span>(<span class="nm">os</span>.<span class="fn">listdir</span>(<span class="st">"."</span>))       <span class="cm"># カレントのファイル一覧</span>
+<span class="nm">os</span>.<span class="fn">makedirs</span>(<span class="st">"test_dir"</span>, exist_ok=<span class="kw">True</span>)  <span class="cm"># フォルダ作成</span>
+<span class="fn">print</span>(<span class="nm">os</span>.path.<span class="fn">exists</span>(<span class="st">"test_dir"</span>))  <span class="cm"># True</span></pre>
+  </div>
+
+  <h3>② datetime — 日付・時刻</h3>
+  <div class="code-block">
+    <span class="code-label">Python</span>
+    <pre><span class="kw">from</span> <span class="nm">datetime</span> <span class="kw">import</span> datetime, timedelta
+
+now = datetime.<span class="fn">now</span>()
+<span class="fn">print</span>(now.<span class="fn">strftime</span>(<span class="st">"%Y年%m月%d日 %H:%M"</span>))
+
+<span class="cm"># 3日後を計算する</span>
+future = now + timedelta(days=<span class="nm">3</span>)
+<span class="fn">print</span>(<span class="st">f"3日後: {future.strftime('%m/%d')}"</span>)</pre>
+  </div>
+
+  <h3>③ json — JSONデータの読み書き</h3>
+  <div class="code-block">
+    <span class="code-label">Python</span>
+    <pre><span class="kw">import</span> <span class="nm">json</span>
+
+<span class="cm"># Python辞書 → JSON文字列</span>
+data = {<span class="st">"name"</span>: <span class="st">"Alice"</span>, <span class="st">"age"</span>: <span class="nm">25</span>, <span class="st">"city"</span>: <span class="st">"Tokyo"</span>}
+json_str = <span class="nm">json</span>.<span class="fn">dumps</span>(data, ensure_ascii=<span class="kw">False</span>, indent=<span class="nm">2</span>)
+<span class="fn">print</span>(json_str)
+
+<span class="cm"># JSON文字列 → Python辞書</span>
+parsed = <span class="nm">json</span>.<span class="fn">loads</span>(json_str)
+<span class="fn">print</span>(parsed[<span class="st">"name"</span>])  <span class="cm"># Alice</span></pre>
+  </div>
+
+  <h3>④ collections — 便利なコンテナ</h3>
+  <div class="code-block">
+    <span class="code-label">Python</span>
+    <pre><span class="kw">from</span> <span class="nm">collections</span> <span class="kw">import</span> Counter, defaultdict
+
+<span class="cm"># Counter：要素の出現回数を数える</span>
+words = [<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"apple"</span>, <span class="st">"cherry"</span>, <span class="st">"banana"</span>, <span class="st">"apple"</span>]
+c = <span class="fn">Counter</span>(words)
+<span class="fn">print</span>(c)                    <span class="cm"># Counter({'apple': 3, 'banana': 2, ...})</span>
+<span class="fn">print</span>(c.<span class="fn">most_common</span>(<span class="nm">2</span>))    <span class="cm"># [('apple', 3), ('banana', 2)]</span>
+
+<span class="cm"># defaultdict：キーがなくてもエラーにならない辞書</span>
+dd = <span class="fn">defaultdict</span>(<span class="fn">list</span>)
+dd[<span class="st">"fruits"</span>].<span class="fn">append</span>(<span class="st">"apple"</span>)
+dd[<span class="st">"fruits"</span>].<span class="fn">append</span>(<span class="st">"mango"</span>)
+<span class="fn">print</span>(dd[<span class="st">"fruits"</span>])  <span class="cm"># ['apple', 'mango']</span></pre>
+  </div>
+
+  <div class="handson">
+    <div class="handson-title">🖥️ ハンズオン②：標準ライブラリを活用しよう</div>
+    <div class="code-block">
+      <span class="code-label">課題：以下を実装してみよう</span>
+      <pre><span class="kw">import</span> <span class="nm">random</span>
+<span class="kw">from</span> <span class="nm">collections</span> <span class="kw">import</span> Counter
+
+<span class="cm"># 課題1: サイコロを100回振って、各目の出現回数を表示する</span>
+rolls = [<span class="nm">random</span>.<span class="fn">randint</span>(<span class="nm">1</span>, <span class="nm">6</span>) <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">100</span>)]
+result = <span class="fn">Counter</span>(rolls)
+<span class="kw">for</span> eye <span class="kw">in</span> <span class="fn">sorted</span>(result):
+    bar = <span class="st">"█"</span> * result[eye]
+    <span class="fn">print</span>(<span class="st">f"{eye}の目: {bar} ({result[eye]}回)"</span>)
+
+<span class="cm"># 課題2: 今日から何日後が誕生日か計算してみよう（誕生日を入れて実行）</span>
+<span class="kw">from</span> <span class="nm">datetime</span> <span class="kw">import</span> datetime
+
+today = datetime.<span class="fn">now</span>()
+birthday = datetime(<span class="nm">2025</span>, <span class="nm">12</span>, <span class="nm">25</span>)  <span class="cm"># ← 自分の誕生日に変えよう</span>
+diff = birthday - today
+<span class="fn">print</span>(<span class="st">f"誕生日まであと {diff.days} 日"</span>)</pre>
+    </div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body">rolls の回数を1000回に変えるとどうなりますか？</div></div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body">birthday を自分の次の誕生日に変えてみましょう。</div></div>
+  </div>
+</div>
+
+<!-- S4 -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>自作モジュールを作ろう</h2>
+  </div>
+
+  <p>自分で .py ファイルを作り、別のファイルから使うことができます。</p>
+
+  <h3>ステップ1：mymath.py を作る</h3>
+  <div class="code-block">
+    <span class="code-label">mymath.py</span>
+    <pre><span class="cm"># 自作モジュール mymath.py</span>
+
+<span class="kw">def</span> <span class="fn">add</span>(a, b):
+    <span class="st">"""2つの数を足す"""</span>
+    <span class="kw">return</span> a + b
+
+<span class="kw">def</span> <span class="fn">multiply</span>(a, b):
+    <span class="st">"""2つの数を掛ける"""</span>
+    <span class="kw">return</span> a * b
+
+<span class="kw">def</span> <span class="fn">is_even</span>(n):
+    <span class="st">"""偶数かどうか判定する"""</span>
+    <span class="kw">return</span> n % <span class="nm">2</span> == <span class="nm">0</span>
+
+PI = <span class="nm">3.14159</span>  <span class="cm"># 定数も定義できる</span></pre>
+  </div>
+
+  <h3>ステップ2：main.py から使う</h3>
+  <div class="code-block">
+    <span class="code-label">main.py（同じフォルダに置く）</span>
+    <pre><span class="kw">import</span> <span class="nm">mymath</span>
+
+<span class="fn">print</span>(<span class="nm">mymath</span>.<span class="fn">add</span>(<span class="nm">3</span>, <span class="nm">5</span>))       <span class="cm"># 8</span>
+<span class="fn">print</span>(<span class="nm">mymath</span>.<span class="fn">multiply</span>(<span class="nm">4</span>, <span class="nm">6</span>))  <span class="cm"># 24</span>
+<span class="fn">print</span>(<span class="nm">mymath</span>.<span class="fn">is_even</span>(<span class="nm">7</span>))     <span class="cm"># False</span>
+<span class="fn">print</span>(<span class="nm">mymath</span>.PI)               <span class="cm"># 3.14159</span></pre>
+  </div>
+
+  <h3>__name__ == "__main__" とは？</h3>
+  <div class="code-block">
+    <span class="code-label">mymath.py に追加</span>
+    <pre><span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    <span class="cm"># このブロックは mymath.py を直接実行したときだけ動く</span>
+    <span class="cm"># import されたときは実行されない</span>
+    <span class="fn">print</span>(<span class="st">"テスト実行中..."</span>)
+    <span class="fn">print</span>(<span class="fn">add</span>(<span class="nm">10</span>, <span class="nm">20</span>))  <span class="cm"># 30</span></pre>
+  </div>
+
+  <div class="tip"><strong>💡 __name__ の仕組み</strong><br>ファイルを直接実行すると <code>__name__</code> は <code>"__main__"</code> になります。別ファイルから import されると <code>"mymath"</code> になります。これを利用してテストコードを書くのが定番パターンです。</div>
+
+  <div class="handson">
+    <div class="handson-title">🖥️ ハンズオン③：自作モジュールを作ろう</div>
+    <div class="code-block">
+      <span class="code-label">課題：greet.py を作成する</span>
+      <pre><span class="cm"># greet.py を作って、以下の関数を実装してみよう</span>
+
+<span class="kw">def</span> <span class="fn">hello</span>(name):
+    <span class="cm"># "こんにちは、〇〇さん！" と返す関数</span>
+    <span class="kw">pass</span>  <span class="cm"># ← ここを実装しよう</span>
+
+<span class="kw">def</span> <span class="fn">goodbye</span>(name):
+    <span class="cm"># "さようなら、〇〇さん！" と返す関数</span>
+    <span class="kw">pass</span>  <span class="cm"># ← ここを実装しよう</span>
+
+<span class="kw">def</span> <span class="fn">greet_all</span>(names):
+    <span class="cm"># namesリストの全員に hello() を呼び出す関数</span>
+    <span class="kw">pass</span>  <span class="cm"># ← ここを実装しよう
+
+# main.py から import して動作確認しよう</span></pre>
+    </div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body">greet.py を作成して3つの関数を実装してください。</div></div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body">main.py から <code>import greet</code> して全関数を呼び出してみましょう。</div></div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body"><code>if __name__ == "__main__":</code> でテストを追加してみましょう。</div></div>
+  </div>
+</div>
+
+<!-- S5 -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <h2>パッケージとは？</h2>
+  </div>
+
+  <p><strong>パッケージ（package）</strong> とは、<strong>複数のモジュールをフォルダにまとめたもの</strong>です。大規模なプロジェクトを整理するために使います。</p>
+
+  <h3>フォルダ構成</h3>
+  <div class="code-block">
+    <span class="code-label">ディレクトリ構成</span>
+    <pre>my_project/
+├── main.py
+└── mypackage/          <span class="cm">← パッケージ（フォルダ）</span>
+    ├── __init__.py     <span class="cm">← これがあるとパッケージと認識される</span>
+    ├── math_utils.py
+    └── string_utils.py</pre>
+  </div>
+
+  <h3>__init__.py の役割</h3>
+  <div class="code-block">
+    <span class="code-label">mypackage/__init__.py</span>
+    <pre><span class="cm"># 空でもOK。パッケージとして認識させるためのファイル。</span>
+<span class="cm"># よく使うものをここでまとめて import することも多い。</span>
+<span class="kw">from</span> .math_utils <span class="kw">import</span> add, multiply
+<span class="kw">from</span> .string_utils <span class="kw">import</span> upper_words</pre>
+  </div>
+
+  <h3>パッケージを使う</h3>
+  <div class="code-block">
+    <span class="code-label">main.py</span>
+    <pre><span class="cm"># 方法1：モジュールごと指定する</span>
+<span class="kw">from</span> <span class="nm">mypackage</span> <span class="kw">import</span> math_utils
+<span class="fn">print</span>(math_utils.<span class="fn">add</span>(<span class="nm">1</span>, <span class="nm">2</span>))
+
+<span class="cm"># 方法2：関数を直接 import する</span>
+<span class="kw">from</span> <span class="nm">mypackage</span>.string_utils <span class="kw">import</span> upper_words
+<span class="fn">print</span>(<span class="fn">upper_words</span>([<span class="st">"hello"</span>, <span class="st">"world"</span>]))</pre>
+  </div>
+
+  <div class="handson">
+    <div class="handson-title">🖥️ ハンズオン④：パッケージを作ろう</div>
+    <div class="code-block">
+      <span class="code-label">課題：以下の構成を作って動かそう</span>
+      <pre>project/
+├── main.py
+└── tools/
+    ├── __init__.py    <span class="cm">← 空ファイル</span>
+    ├── calc.py        <span class="cm">← add, subtract, average 関数</span>
+    └── formatter.py   <span class="cm">← 数値を "¥1,000" 形式にする関数</span>
+
+<span class="cm"># calc.py の内容</span>
+<span class="kw">def</span> <span class="fn">add</span>(a, b): <span class="kw">return</span> a + b
+<span class="kw">def</span> <span class="fn">subtract</span>(a, b): <span class="kw">return</span> a - b
+<span class="kw">def</span> <span class="fn">average</span>(nums): <span class="kw">return</span> <span class="fn">sum</span>(nums) / <span class="fn">len</span>(nums)
+
+<span class="cm"># formatter.py の内容</span>
+<span class="kw">def</span> <span class="fn">yen_format</span>(n):
+    <span class="kw">return</span> <span class="st">f"¥{n:,}"</span>
+
+<span class="cm"># main.py から使ってみよう</span>
+<span class="kw">from</span> <span class="nm">tools</span> <span class="kw">import</span> calc, formatter
+<span class="fn">print</span>(calc.<span class="fn">average</span>([<span class="nm">1000</span>, <span class="nm">2000</span>, <span class="nm">3000</span>]))  <span class="cm"># 2000.0</span>
+<span class="fn">print</span>(formatter.<span class="fn">yen_format</span>(<span class="nm">12345</span>))        <span class="cm"># ¥12,345</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- S6 -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <h2>pip でサードパーティを使う</h2>
+  </div>
+
+  <p><strong>pip</strong> は Python のパッケージ管理ツールです。世界中の開発者が公開したライブラリをインストールできます。</p>
+
+  <h3>基本コマンド（ターミナル）</h3>
+  <div class="code-block">
+    <span class="code-label">ターミナル / コマンドプロンプト</span>
+    <pre><span class="cm"># インストール</span>
+pip install requests
+
+<span class="cm"># バージョン指定</span>
+pip install requests==2.31.0
+
+<span class="cm"># インストール済みを確認</span>
+pip list
+
+<span class="cm"># アンインストール</span>
+pip uninstall requests
+
+<span class="cm"># requirements.txt に書き出す</span>
+pip freeze > requirements.txt
+
+<span class="cm"># requirements.txt から一括インストール</span>
+pip install -r requirements.txt</pre>
+  </div>
+
+  <h3>requests を使ってみる（Webリクエスト）</h3>
+  <div class="code-block">
+    <span class="code-label">Python（pip install requests 後）</span>
+    <pre><span class="kw">import</span> <span class="nm">requests</span>
+
+<span class="cm"># JSONを返すAPIに GET リクエスト</span>
+url = <span class="st">"https://httpbin.org/get"</span>
+response = <span class="nm">requests</span>.<span class="fn">get</span>(url)
+
+<span class="fn">print</span>(response.status_code)  <span class="cm"># 200</span>
+data = response.<span class="fn">json</span>()
+<span class="fn">print</span>(data[<span class="st">"url"</span>])           <span class="cm"># https://httpbin.org/get</span></pre>
+  </div>
+
+  <div class="tip"><strong>💡 仮想環境（venv）も覚えよう</strong><br>プロジェクトごとにライブラリのバージョンを分けるために <code>python -m venv venv</code> で仮想環境を作るのがベストプラクティスです。<br><code>source venv/bin/activate</code>（Mac/Linux）または <code>venv\Scripts\activate</code>（Windows）で有効化します。</div>
+
+  <div class="handson">
+    <div class="handson-title">🖥️ ハンズオン⑤：pip を体験しよう</div>
+    <div class="code-block">
+      <span class="code-label">課題</span>
+      <pre><span class="cm"># 1. ターミナルで実行</span>
+pip install requests
+
+<span class="cm"># 2. 以下のコードを動かす</span>
+<span class="kw">import</span> <span class="nm">requests</span>
+<span class="kw">import</span> <span class="nm">json</span>
+
+<span class="cm"># 無料の公開APIでポケモン情報を取得</span>
+name = <span class="st">"pikachu"</span>
+res = <span class="nm">requests</span>.<span class="fn">get</span>(<span class="st">f"https://pokeapi.co/api/v2/pokemon/{name}"</span>)
+
+<span class="kw">if</span> res.status_code == <span class="nm">200</span>:
+    data = res.<span class="fn">json</span>()
+    <span class="fn">print</span>(<span class="st">f"名前: {data['name']}"</span>)
+    <span class="fn">print</span>(<span class="st">f"身長: {data['height']} dm"</span>)
+    <span class="fn">print</span>(<span class="st">f"体重: {data['weight']} hg"</span>)
+    abilities = [a[<span class="st">'ability'</span>][<span class="st">'name'</span>] <span class="kw">for</span> a <span class="kw">in</span> data[<span class="st">'abilities'</span>]]
+    <span class="fn">print</span>(<span class="st">f"特性: {', '.join(abilities)}"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"取得失敗"</span>)</pre>
+    </div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body">name を "bulbasaur" や "charmander" に変えてみましょう。</div></div>
+    <div class="step"><div class="step-num">✓</div><div class="step-body"><code>pip list</code> で requests がインストールされていることを確認しましょう。</div></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="quiz-section" id="quiz">
+  <h2>🎯 小テスト — 理解度チェック</h2>
+
+  <div style="background:white;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:.88rem;color:#374151;">
+    📊 進捗：<span id="quiz-progress">0</span> / <span id="quiz-total">0</span> 問回答済み
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="quiz-item" data-q="1">
+    <div class="quiz-q">Q1. <span>【基礎】</span>次のうち、<code>math</code> モジュールから <code>sqrt</code> 関数だけを読み込む正しい書き方はどれですか？</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this, 1, false)"><span class="opt-label">A</span>import sqrt from math</div>
+      <div class="opt" onclick="answer(this, 1, true)"><span class="opt-label">B</span>from math import sqrt</div>
+      <div class="opt" onclick="answer(this, 1, false)"><span class="opt-label">C</span>import math.sqrt</div>
+      <div class="opt" onclick="answer(this, 1, false)"><span class="opt-label">D</span>from sqrt import math</div>
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz-item" data-q="2">
+    <div class="quiz-q">Q2. <span>【基礎】</span><code>import random as r</code> と書いた場合、<code>randint</code> 関数の正しい呼び出し方はどれですか？</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this, 2, false)"><span class="opt-label">A</span>random.randint(1, 10)</div>
+      <div class="opt" onclick="answer(this, 2, true)"><span class="opt-label">B</span>r.randint(1, 10)</div>
+      <div class="opt" onclick="answer(this, 2, false)"><span class="opt-label">C</span>randint(1, 10)</div>
+      <div class="opt" onclick="answer(this, 2, false)"><span class="opt-label">D</span>r::randint(1, 10)</div>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-item" data-q="3">
+    <div class="quiz-q">Q3. <span>【基礎】</span>自作モジュール <code>utils.py</code> を同じフォルダの <code>main.py</code> から使うとき、正しい import 文はどれですか？</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this, 3, false)"><span class="opt-label">A</span>import "./utils.py"</div>
+      <div class="opt" onclick="answer(this, 3, false)"><span class="opt-label">B</span>include utils</div>
+      <div class="opt" onclick="answer(this, 3, true)"><span class="opt-label">C</span>import utils</div>
+      <div class="opt" onclick="answer(this, 3, false)"><span class="opt-label">D</span>require("utils")</div>
+    </div>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz-item" data-q="4">
+    <div class="quiz-q">Q4. <span>【応用】</span><code>__name__ == "__main__"</code> が True になるのはどんなときですか？</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this, 4, false)"><span class="opt-label">A</span>別のファイルから import されたとき</div>
+      <div class="opt" onclick="answer(this, 4, true)"><span class="opt-label">B</span>そのファイルを直接 python コマンドで実行したとき</div>
+      <div class="opt" onclick="answer(this, 4, false)"><span class="opt-label">C</span>クラス内で呼ばれたとき</div>
+      <div class="opt" onclick="answer(this, 4, false)"><span class="opt-label">D</span>常に True になる</div>
+    </div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="quiz-item" data-q="5">
+    <div class="quiz-q">Q5. <span>【パッケージ】</span>フォルダをパッケージとして認識させるために必ず必要なファイルはどれですか？</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this, 5, false)"><span class="opt-label">A</span>setup.py</div>
+      <div class="opt" onclick="answer(this, 5, false)"><span class="opt-label">B</span>package.json</div>
+      <div class="opt" onclick="answer(this, 5, true)"><span class="opt-label">C</span>__init__.py</div>
+      <div class="opt" onclick="answer(this, 5, false)"><span class="opt-label">D</span>requirements.txt</div>
+    </div>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="quiz-item" data-q="6">
+    <div class="quiz-q">Q6. <span>【pip】</span>インストール済みのパッケージ一覧を確認するコマンドはどれですか？</div>
+    <div class="options">
+      <div class="opt" onclick="answer(this, 6, false)"><span class="opt-label">A</span>pip show all</div>
+      <div class="opt" onclick="answer(this, 6, true)"><span class="opt-label">B</span>pip list</div>
+      <div class="opt" onclick="answer(this, 6, false)"><span class="opt-label">C</span>pip check</div>
+      <div class="opt" onclick="answer(this, 6, false)"><span class="opt-label">D</span>pip packages</div>
+    </div>
+    <div class="feedback" id="fb6"></div>
+  </div>
+
+  <!-- Q7 穴埋め -->
+  <div class="quiz-item" data-q="7">
+    <div class="quiz-q">Q7. <span>【穴埋め】</span>コードの空欄を埋めてください。（正確に入力・大文字小文字に注意）</div>
+    <div class="fill-blank">
+      <div class="fill-row">
+        <code>from</code>
+        <input type="text" class="blank-input" id="blank7a" placeholder="モジュール名">
+        <code>import</code>
+        <input type="text" class="blank-input" id="blank7b" placeholder="クラス名">
+      </div>
+      <div class="fill-row" style="margin-top:6px;color:#6b7280;font-size:.85rem;">
+        ↑ 今日の日付を取得するための import 文（datetime モジュールから datetime クラス）
+      </div>
+      <div style="margin-top:10px;">
+        <button class="check-btn" onclick="checkFill7()">確認する</button>
+        <span id="fill7-result" style="margin-left:10px;font-size:.88rem;"></span>
+      </div>
+    </div>
+    <div class="feedback" id="fb7"></div>
+  </div>
+
+  <!-- Q8 穴埋め -->
+  <div class="quiz-item" data-q="8">
+    <div class="quiz-q">Q8. <span>【穴埋め】</span>次のコードの空欄に入る正しいコードを入力してください。</div>
+    <div class="code-block" style="margin-bottom:12px;">
+      <pre><span class="kw">import</span> <span class="nm">json</span>
+data = {"name": "Taro"}
+result = json.<span style="background:#fef3c7;color:#92400e;padding:2px 4px;border-radius:3px;">???</span>(data)
+<span class="cm"># result は '{"name": "Taro"}' という文字列になる</span></pre>
+    </div>
+    <div class="fill-blank">
+      <div class="fill-row">
+        <code>json.</code>
+        <input type="text" class="blank-input" id="blank8" placeholder="メソッド名">
+        <code>(data)</code>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="check-btn" onclick="checkFill8()">確認する</button>
+        <span id="fill8-result" style="margin-left:10px;font-size:.88rem;"></span>
+      </div>
+    </div>
+    <div class="feedback" id="fb8"></div>
+  </div>
+
+  <!-- スコア -->
+  <div class="score-board" id="score-board" style="display:none">
+    <div class="score-num" id="final-score">0</div>
+    <div class="score-label">/ 8 問正解</div>
+    <div id="score-comment" style="margin-top:12px;font-size:.95rem;color:#374151;"></div>
+    <button class="result-btn" onclick="resetQuiz()">🔄 もう一度挑戦する</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const answers = {};
+const correct = {
+  1: 'B', 2: 'B', 3: 'C', 4: 'B', 5: 'C', 6: 'B'
+};
+const feedbacks = {
+  1: { ok: '正解！<code>from モジュール名 import 関数名</code> が正しい構文です。', ng: '不正解。正解は B。<code>from math import sqrt</code> が正しい Python の構文です。' },
+  2: { ok: '正解！<code>as r</code> で別名をつけたので、<code>r.randint()</code> で呼び出します。', ng: '不正解。正解は B。<code>import random as r</code> とすると、以後は <code>r</code> でアクセスします。' },
+  3: { ok: '正解！同じフォルダにある .py ファイルは <code>import ファイル名（拡張子なし）</code> で読み込めます。', ng: '不正解。正解は C。Python では <code>import utils</code> と書きます（.py は不要）。' },
+  4: { ok: '正解！スクリプトを直接実行すると <code>__name__</code> は <code>"__main__"</code> になります。', ng: '不正解。正解は B。import された場合は <code>__name__</code> はモジュール名になります。' },
+  5: { ok: '正解！<code>__init__.py</code> があるフォルダをPythonはパッケージと認識します。', ng: '不正解。正解は C。パッケージには <code>__init__.py</code> が必要です（中身は空でもOK）。' },
+  6: { ok: '正解！<code>pip list</code> でインストール済みパッケージとバージョンが確認できます。', ng: '不正解。正解は B。<code>pip list</code> が正しいコマンドです。' },
+};
+let answered = 0;
+const total = 8;
+
+function answer(el, q, isCorrect) {
+  if (answers[q] !== undefined) return;
+  answers[q] = isCorrect;
+  const opts = el.parentElement.querySelectorAll('.opt');
+  opts.forEach(o => { o.classList.add('disabled'); o.onclick = null; });
+  if (isCorrect) {
+    el.classList.add('correct');
+    showFeedback(q, true);
+  } else {
+    el.classList.add('wrong');
+    // mark correct
+    opts.forEach(o => {
+      if (o.onclick === null && o !== el) {
+        const lbl = o.querySelector('.opt-label').textContent;
+        if (lbl === correct[q]) o.classList.add('correct');
+      }
+    });
+    showFeedback(q, false);
+  }
+  updateProgress();
+}
+
+function showFeedback(q, ok) {
+  const fb = document.getElementById('fb' + q);
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'ng');
+  fb.innerHTML = (ok ? '✅ ' : '❌ ') + feedbacks[q][ok ? 'ok' : 'ng'];
+}
+
+function checkFill7() {
+  const a = document.getElementById('blank7a').value.trim();
+  const b = document.getElementById('blank7b').value.trim();
+  const ok = a === 'datetime' && b === 'datetime';
+  document.getElementById('blank7a').className = 'blank-input ' + (a === 'datetime' ? 'ok' : 'ng');
+  document.getElementById('blank7b').className = 'blank-input ' + (b === 'datetime' ? 'ok' : 'ng');
+  const res = document.getElementById('fill7-result');
+  const fb = document.getElementById('fb7');
+  if (ok) {
+    res.textContent = '✅ 正解！';
+    res.style.color = '#15803d';
+    fb.className = 'feedback show ok';
+    fb.innerHTML = '✅ 正解！<code>from datetime import datetime</code> ですね。<code>datetime.now()</code> で現在時刻が取れます。';
+    if (answers[7] === undefined) { answers[7] = true; updateProgress(); }
+  } else {
+    res.textContent = '❌ 不正解。もう一度！';
+    res.style.color = '#b91c1c';
+    fb.className = 'feedback show ng';
+    fb.innerHTML = '❌ 正解は <code>from datetime import datetime</code> です。モジュール名もクラス名も両方 <code>datetime</code> です。';
+    if (answers[7] === undefined) { answers[7] = false; updateProgress(); }
+  }
+}
+
+function checkFill8() {
+  const val = document.getElementById('blank8').value.trim();
+  const ok = val === 'dumps';
+  document.getElementById('blank8').className = 'blank-input ' + (ok ? 'ok' : 'ng');
+  const res = document.getElementById('fill8-result');
+  const fb = document.getElementById('fb8');
+  if (ok) {
+    res.textContent = '✅ 正解！';
+    res.style.color = '#15803d';
+    fb.className = 'feedback show ok';
+    fb.innerHTML = '✅ 正解！<code>json.dumps()</code> で Python オブジェクト → JSON文字列、<code>json.loads()</code> で JSON文字列 → Python オブジェクトです。';
+    if (answers[8] === undefined) { answers[8] = true; updateProgress(); }
+  } else {
+    res.textContent = '❌ 不正解。ヒント：dump + s（string）';
+    res.style.color = '#b91c1c';
+    fb.className = 'feedback show ng';
+    fb.innerHTML = '❌ 正解は <code>dumps</code> です。<strong>d</strong>ump to <strong>s</strong>tring の略です。';
+    if (answers[8] === undefined) { answers[8] = false; updateProgress(); }
+  }
+}
+
+function updateProgress() {
+  answered = Object.keys(answers).length;
+  document.getElementById('quiz-progress').textContent = answered;
+  document.getElementById('quiz-total').textContent = total;
+  document.getElementById('progress-bar').style.width = (answered / total * 100) + '%';
+  if (answered >= total) showScore();
+}
+
+function showScore() {
+  const correct_count = Object.values(answers).filter(Boolean).length;
+  document.getElementById('final-score').textContent = correct_count;
+  const comments = [
+    [8, '🎉 パーフェクト！モジュール・パッケージの基礎は完璧です！'],
+    [6, '👍 よくできました！あと少しで完璧。間違えた問題を復習しましょう。'],
+    [4, '📚 半分以上正解！もう一度ハンズオンを試してみましょう。'],
+    [0, '💪 まだ学習中ですね。資料を読み返してもう一度チャレンジ！'],
+  ];
+  for (const [threshold, msg] of comments) {
+    if (correct_count >= threshold) { document.getElementById('score-comment').textContent = msg; break; }
+  }
+  document.getElementById('score-board').style.display = 'block';
+  document.getElementById('score-board').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() {
+  location.reload();
+}
+
+// init
+document.getElementById('quiz-total').textContent = total;
+document.getElementById('quiz-progress').textContent = 0;
+</script>
+</body>
+</html>
